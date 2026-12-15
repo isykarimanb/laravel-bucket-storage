@@ -17,7 +17,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         //
     })->create();
 
-if (env('VERCEL')) {
+if (!is_writable(__DIR__.'/../storage')) {
     foreach ([
         '/tmp/storage/framework/views',
         '/tmp/storage/framework/cache',
