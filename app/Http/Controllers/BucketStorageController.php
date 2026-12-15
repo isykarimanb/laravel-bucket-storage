@@ -133,7 +133,7 @@ class BucketStorageController extends Controller
 
         $bucket = Bucket::findOrFail($validated['bucket_id']);
         $parentPath = (string) ($validated['parent_path'] ?? '');
-        $cleanFolder = preg_replace('/[\\\/]+/', '_', trim($validated['name']));
+        $cleanFolder = str_replace(['/', chr(92)], '_', trim($validated['name']));
 
         if ($cleanFolder === '') {
             return response()->json(['message' => 'Nama folder tidak valid.'], 422);
