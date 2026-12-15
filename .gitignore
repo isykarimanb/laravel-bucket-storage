@@ -1,0 +1,33 @@
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/database/*.sqlite
+/database/*.sqlite-journal
+.env
+.env.backup
+.phpunit.result.cache
+composer.lock   
+# Environment and sensitive files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Local database
+/database/*.sqlite
+
+# Runtime files
+/storage/logs/*
+/storage/framework/cache/data/*
+
+# Laravel generated files
+/bootstrap/cache/*.php
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*

@@ -1,0 +1,6 @@
+/vendor
+/node_modules
+/storage/*.key
+/database/database.sqlite
+.env
+Dockerfile
