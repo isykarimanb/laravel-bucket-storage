@@ -16,6 +16,13 @@
             "Database\\Seeders\\": "database/seeders/"
         }
     },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        }
+    },
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
