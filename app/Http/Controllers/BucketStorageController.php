@@ -93,7 +93,8 @@ class BucketStorageController extends Controller
             'name' => strtolower(trim($validated['name'])),
         ]);
 
-        if (!$this->isS3Unconfigured()) {
+        // Direktori fisik hanya dibuat pada disk lokal; di S3/Neon folder bersifat virtual prefix
+        if ($this->storageDisk() !== 's3') {
             Storage::disk($this->storageDisk())->makeDirectory('buckets/' . $bucket->name);
         }
 
@@ -108,7 +109,11 @@ class BucketStorageController extends Controller
         $name = $bucket->name;
 
         if (!$this->isS3Unconfigured()) {
-            Storage::disk($this->storageDisk())->deleteDirectory('buckets/' . $name);
+            try {
+                Storage::disk($this->storageDisk())->deleteDirectory('buckets/' . $name);
+            } catch (\Throwable $e) {
+                // Abaikan jika prefix virtual S3 kosong
+            }
         }
 
         $bucket->delete();
@@ -149,7 +154,7 @@ class BucketStorageController extends Controller
         $fullPath = $parentPath . $cleanFolder . '/';
         $diskPath = 'buckets/' . $bucket->name . '/' . trim($fullPath, '/');
 
-        if (!$this->isS3Unconfigured()) {
+        if ($this->storageDisk() !== 's3') {
             Storage::disk($this->storageDisk())->makeDirectory($diskPath);
         }
 
@@ -175,7 +180,7 @@ class BucketStorageController extends Controller
     {
         if ($this->isS3Unconfigured()) {
             return response()->json([
-                'message' => 'Penyimpanan S3 / Cloudflare R2 belum dikonfigurasi di Environment Variables Vercel (AWS_BUCKET masih kosong).',
+                'message' => 'Penyimpanan S3 / Neon Object Storage belum dikonfigurasi di Environment Variables Vercel (AWS_BUCKET masih kosong).',
             ], 422);
         }
 
@@ -250,14 +255,22 @@ class BucketStorageController extends Controller
 
         if ($item->type === 'folder') {
             if (!$this->isS3Unconfigured() && $item->disk_path) {
-                $disk->deleteDirectory($item->disk_path);
+                try {
+                    $disk->deleteDirectory($item->disk_path);
+                } catch (\Throwable $e) {
+                    // Abaikan jika prefix virtual S3 kosong
+                }
             }
             StorageItem::where('bucket_id', $item->bucket_id)
                 ->where('parent_path', 'like', $item->full_path . '%')
                 ->delete();
         } else {
             if (!$this->isS3Unconfigured() && $item->disk_path) {
-                $disk->delete($item->disk_path);
+                try {
+                    $disk->delete($item->disk_path);
+                } catch (\Throwable $e) {
+                    // Abaikan jika objek sudah tidak ada di S3
+                }
             }
         }
 
